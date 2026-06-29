@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduGemini Notebook</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .sidebar-item { @apply p-3 cursor-pointer hover:bg-blue-100 rounded transition; }
+        .feature-card { @apply p-4 border rounded-lg shadow-sm hover:shadow-md transition bg-white; }
+        #chat-container { display: flex; flex-direction: column; height: 80vh; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+
+    <!-- Header -->
+    <header class="bg-indigo-700 text-white p-4 flex justify-between items-center shadow-md">
+        <h1 class="text-xl font-bold">EduGemini Notebook</h1>
+        <div class="flex items-center gap-3">
+            <input id="apiKey" type="password" placeholder="Gemini API Key" class="text-black p-1 rounded text-sm w-48">
+            <button onclick="connectAPI()" class="bg-green-600 px-3 py-1 rounded text-sm">Connect</button>
+            <div id="statusIndicator" class="w-4 h-4 rounded-full bg-red-500 border-2 border-white"></div>
+        </div>
+    </header>
+
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <nav class="w-64 bg-white border-r p-4 flex flex-col">
+            <h2 class="font-bold mb-4">Study Tools</h2>
+            <div class="space-y-2 flex-1">
+                <div class="sidebar-item" onclick="showDashboard()">Dashboard</div>
+                <div class="sidebar-item">Quiz & Flashcards</div>
+                <div class="sidebar-item">Mind Maps & Data Tables</div>
+            </div>
+            
+            <div class="mt-8">
+                <label class="block text-sm font-bold mb-2">Language</label>
+                <select class="w-full border p-2 rounded">
+                    <option>English</option>
+                    <option>Arabic</option>
+                    <option>Urdu</option>
+                    <option>Spanish</option>
+                    <option>French</option>
+                    <option>German</option>
+                    <option>Chinese</option>
+                    <option>Japanese</option>
+                </select>
+            </div>
+        </nav>
+
+        <!-- Main Workspace -->
+        <main id="mainContent" class="flex-1 flex flex-col p-6 overflow-hidden">
+            <!-- Toolbar -->
+            <div class="bg-white p-3 border rounded-lg mb-4 flex gap-4 items-center shadow-sm">
+                <label class="cursor-pointer bg-indigo-600 text-white px-4 py-2 rounded text-sm hover:bg-indigo-700">
+                    Upload Documents (PDF/Img/Doc)
+                    <input type="file" class="hidden" onchange="handleFileUpload(event)">
+                </label>
+                <button class="text-sm text-gray-600 hover:text-indigo-600">Summarize</button>
+                <button class="text-sm text-gray-600 hover:text-indigo-600">Create Quiz</button>
+                <button class="text-sm text-gray-600 hover:text-indigo-600">Mind Map</button>
+            </div>
+
+            <!-- Chat Area -->
+            <div id="chat-container" class="bg-white border rounded-lg shadow-sm flex flex-col flex-1">
+                <div id="chat-history" class="flex-1 p-4 overflow-y-auto space-y-4">
+                    <div class="text-gray-500 text-center text-sm">Upload a document or ask a question to begin learning!</div>
+                </div>
+                <div class="p-4 border-t flex gap-2">
+                    <input id="chatInput" type="text" placeholder="Ask about your document..." class="flex-1 border p-2 rounded">
+                    <button onclick="sendMessage()" class="bg-indigo-600 text-white px-6 py-2 rounded">Send</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function connectAPI() {
+            const key = document.getElementById('apiKey').value;
+            if (key.length > 5) {
+                document.getElementById('statusIndicator').classList.replace('bg-red-500', 'bg-green-500');
+            } else {
+                alert("Please enter a valid API key.");
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const history = document.getElementById('chat-history');
+            if (!input.value) return;
+
+            history.innerHTML += `<div class="bg-indigo-50 p-2 rounded self-end w-max ml-auto text-sm">${input.value}</div>`;
+            input.value = '';
+            // Logic for LLM API integration goes here
+        }
+
+        function handleFileUpload(e) {
+            const file = e.target.files[0];
+            if (file) {
+                document.getElementById('chat-history').innerHTML += `<div class="bg-gray-100 p-2 rounded text-xs italic">Uploaded: ${file.name}</div>`;
+            }
+        }
+
+        function showDashboard() {
+            window.location.reload(); // Simple reset for demo
+        }
+    </script>
+</body>
+</html>
